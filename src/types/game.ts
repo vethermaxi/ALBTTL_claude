@@ -40,11 +40,19 @@ export interface ItemState {
   rotation: number;
 }
 
+// Предмет внутри корзины с раскладкой
+export interface BasketItem {
+  itemId: ItemId;
+  offsetX: number;   // смещение от центра дна в px
+  offsetY: number;
+  rotation: number;  // угол поворота внутри корзины
+}
+
 // Живое состояние корзины
 export interface BasketState {
   id: BasketId;
   assignedHobby: HobbyType | null;
-  contents: ItemId[];  // индекс 0 = дно, последний = верх
+  contents: BasketItem[];  // индекс 0 = дно, последний = верх
 }
 
 // Источник перетаскивания

@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
-import type { GameState, BasketId, ItemId, ItemState, BasketState, HobbyType } from '../types/game'
+import type { GameState, BasketId, ItemId, BasketState, BasketItem } from '../types/game'
 import { ITEMS, ITEMS_BY_ID } from '../data/items'
 import { getDropTarget } from '../utils/hitTest'
+import { generateBasketItemLayout } from '../utils/basketLayout'
 import positionsData from '../data/positions.json'
 
 const positionsById = Object.fromEntries(
@@ -17,7 +18,7 @@ function getInitialPosition(itemId: string) {
 }
 
 function createInitialState(): GameState {
-  const items: Record<string, ItemState> = {}
+  const items: Record<string, import('../types/game').ItemState> = {}
   for (const item of ITEMS) {
     const pos = getInitialPosition(item.id)
     items[item.id] = {
@@ -45,11 +46,6 @@ function createInitialState(): GameState {
     isWin: false,
     stats: { moves: 0, rejections: 0 },
   }
-}
-
-function recomputeAssignedHobby(contents: ItemId[]): HobbyType | null {
-  if (contents.length === 0) return null
-  return ITEMS_BY_ID[contents[0]]?.hobby ?? null
 }
 
 export type ToastType = 'full' | 'conflict'
@@ -99,7 +95,7 @@ export function useGameState(getBasketRects: () => Map<BasketId, DOMRect>) {
         const basket = prev.baskets[targetBasket]
         const hobby = itemData.hobby
 
-        // Step 2: check capacity
+        // Check capacity
         if (basket.contents.length >= 5) {
           showToast(targetBasket, 'full')
           const initPos = getInitialPosition(itemId)
@@ -120,9 +116,8 @@ export function useGameState(getBasketRects: () => Map<BasketId, DOMRect>) {
           }
         }
 
-        // Step 3: check hobby compatibility
+        // If basket is empty, check hobby conflict with other baskets
         if (basket.assignedHobby === null) {
-          // Case A: empty basket — check for conflict with other baskets
           const hasConflict = Object.values(prev.baskets).some(
             (b) => b.id !== targetBasket && b.assignedHobby === hobby && b.contents.length > 1
           )
@@ -145,35 +140,24 @@ export function useGameState(getBasketRects: () => Map<BasketId, DOMRect>) {
               stats: { ...prev.stats, rejections: prev.stats.rejections + 1 },
             }
           }
-        } else if (basket.assignedHobby !== hobby) {
-          // Case C: wrong hobby
-          showToast(targetBasket, 'conflict')
-          const initPos = getInitialPosition(itemId)
-          return {
-            ...prev,
-            activeItemId: null,
-            dragSource: null,
-            items: {
-              ...prev.items,
-              [itemId]: {
-                ...prev.items[itemId],
-                x: initPos.x,
-                y: initPos.y,
-                location: { type: 'table' },
-              },
-            },
-            stats: { ...prev.stats, rejections: prev.stats.rejections + 1 },
-          }
         }
-        // Case B (assignedHobby === hobby) or Case A without conflict: accept
+        // Non-empty basket accepts any item (no hobby check)
 
-        // Step 4: accept item
-        console.log('Accepted:', itemId, '→', targetBasket, '| contents:', [...basket.contents, itemId])
-        const newContents = [...basket.contents, itemId]
+        // Accept item with random layout
+        const layout = generateBasketItemLayout(itemData)
+        const newBasketItem: BasketItem = {
+          itemId,
+          offsetX: layout.offsetX,
+          offsetY: layout.offsetY,
+          rotation: layout.rotation,
+        }
+        const newContents = [...basket.contents, newBasketItem]
+        console.log('Accepted:', itemId, '→', targetBasket, '| contents:', newContents.map(c => c.itemId))
+
         const newBasket: BasketState = {
           ...basket,
           contents: newContents,
-          assignedHobby: recomputeAssignedHobby(newContents),
+          assignedHobby: basket.assignedHobby ?? hobby,
         }
 
         return {
