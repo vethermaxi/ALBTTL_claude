@@ -1,0 +1,27 @@
+{
+  "items": [
+    { "id": "drafting_rapidograph", "x": 5, "y": 12, "rotation": 0 },
+    { "id": "drafting_square", "x": 8, "y": 30, "rotation": 0 },
+    { "id": "drafting_compass", "x": 12, "y": 48, "rotation": 0 },
+    { "id": "drafting_curve", "x": 8, "y": 66, "rotation": 0 },
+    { "id": "drafting_ruling_pen", "x": 5, "y": 84, "rotation": 0 },
+
+    { "id": "knitting_needles", "x": 92, "y": 12, "rotation": 0 },
+    { "id": "knitting_yarn", "x": 88, "y": 30, "rotation": 0 },
+    { "id": "knitting_hook", "x": 85, "y": 48, "rotation": 0 },
+    { "id": "knitting_pin", "x": 88, "y": 66, "rotation": 0 },
+    { "id": "knitting_counter", "x": 92, "y": 84, "rotation": 0 },
+
+    { "id": "clay_stack", "x": 25, "y": 5, "rotation": 0 },
+    { "id": "clay_roller", "x": 38, "y": 8, "rotation": 0 },
+    { "id": "clay_cutter", "x": 50, "y": 5, "rotation": 0 },
+    { "id": "clay_texture_mat", "x": 62, "y": 8, "rotation": 0 },
+    { "id": "clay_wire", "x": 75, "y": 5, "rotation": 0 },
+
+    { "id": "diorama_tweezers", "x": 25, "y": 92, "rotation": 0 },
+    { "id": "diorama_airbrush", "x": 38, "y": 89, "rotation": 0 },
+    { "id": "diorama_knife", "x": 50, "y": 92, "rotation": 0 },
+    { "id": "diorama_pva_glue", "x": 62, "y": 89, "rotation": 0 },
+    { "id": "diorama_brush", "x": 75, "y": 92, "rotation": 0 }
+  ]
+}
